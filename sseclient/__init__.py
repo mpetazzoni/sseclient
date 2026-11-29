@@ -106,6 +106,9 @@ class SSEClient:
                 # are concatenated with each other.
                 if field == "data":
                     data_lines.append(value)
+                elif field == "retry":
+                    if value.isascii() and value.isdecimal():
+                        event.retry = value
                 else:
                     event.__dict__[field] = value
 

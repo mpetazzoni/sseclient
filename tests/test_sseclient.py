@@ -192,6 +192,24 @@ class Parser(unittest.TestCase):
             [{"id": None, "event": "greeting", "data": "Hello"}],
         )
 
+    def test_retry_requires_ascii_digits(self):
+        for value in ("", "later", "-1", "+1", "1.5", " 42", "42 ", "\uff11\uff12"):
+            with self.subTest(value=value):
+                field = f"retry: {value}\n".encode()
+                stream = [
+                    field,
+                    b"data: first\n\nretry: 3000\n",
+                    field,
+                    b"data: second\n\n",
+                ]
+                events = sseclient.SSEClient(stream).events()
+                self.assertEqual([event.retry for event in events], [None, "3000"])
+
+    def test_last_valid_retry_is_preserved_as_text(self):
+        stream = [b"retry: 1000\nretry: 0\ndata: first\n\nretry: 0042\ndata: next\n\n"]
+        events = sseclient.SSEClient(stream).events()
+        self.assertEqual([event.retry for event in events], ["0", "0042"])
+
     def test_delivers_two_messages_with_same_explicit_event(self):
         self.assertEqual(
             parse(
