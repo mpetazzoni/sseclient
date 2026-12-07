@@ -105,6 +105,9 @@ class SSEClient:
                 # From the spec: an id field whose value contains U+0000 NULL
                 # is ignored.
                 if field == "id" and "\0" in value:
+                    self._logger.debug(
+                        "Ignored id field containing NUL in Server Side Event"
+                    )
                     continue
 
                 # The data field may come over multiple lines and their values

@@ -49,6 +49,12 @@ class Parser(unittest.TestCase):
             ],
         )
 
+    def test_keeps_nul_in_data(self):
+        self.assertEqual(
+            parse([b"data: a\x00b\n\n"]),
+            [{"id": None, "event": "message", "data": "a\x00b"}],
+        )
+
     def test_preserves_bom_in_later_event_data(self):
         self.assertEqual(
             parse(["data: first\n\ndata: \ufeffsecond\n\n".encode("utf-8")]),
