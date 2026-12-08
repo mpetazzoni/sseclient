@@ -106,7 +106,8 @@ class SSEClient:
                 # is ignored.
                 if field == "id" and "\0" in value:
                     self._logger.debug(
-                        "Ignored id field containing NUL in Server Side Event"
+                        "Ignored id field with U+0000 NULL while parsing "
+                        "Server Side Event"
                     )
                     continue
 

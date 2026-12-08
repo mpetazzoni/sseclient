@@ -19,3 +19,7 @@ def events(source: Iterable[bytes]) -> Generator[Event, None, None]:
 list_events = events([b"data: hello\n\n"])
 iterator_events = events(iter([b"data: hello\n\n"]))
 response_events = events(Response())
+
+
+def retry_of(event: Event) -> str | None:
+    return event.retry
