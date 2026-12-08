@@ -5,7 +5,6 @@ Provides a generator of SSE received through an existing HTTP response.
 """
 
 from collections.abc import Generator, Iterable
-from typing import Any
 
 __all__ = ["SSEClient"]
 
@@ -23,4 +22,4 @@ class Event:
     id: str | None
     event: str
     data: str
-    retry: Any | None
+    retry: str | None
