@@ -35,6 +35,26 @@ class Parser(unittest.TestCase):
             [{"id": "1", "event": "message", "data": "Hello"}],
         )
 
+    def test_ignores_id_with_nul(self):
+        self.assertEqual(
+            parse(
+                [
+                    b"id: a\x00b\ndata: first\n\n",
+                    b"id: 1\nid: c\x00d\ndata: second\n\n",
+                ]
+            ),
+            [
+                {"id": None, "event": "message", "data": "first"},
+                {"id": "1", "event": "message", "data": "second"},
+            ],
+        )
+
+    def test_keeps_nul_in_data(self):
+        self.assertEqual(
+            parse([b"data: a\x00b\n\n"]),
+            [{"id": None, "event": "message", "data": "a\x00b"}],
+        )
+
     def test_preserves_bom_in_later_event_data(self):
         self.assertEqual(
             parse(["data: first\n\ndata: \ufeffsecond\n\n".encode("utf-8")]),
