@@ -69,7 +69,7 @@ class SSEClient:
             # Split before decoding so splitlines() only uses \r and \n
             for line in chunk.splitlines():
                 # Decode the line.
-                line = line.decode(self._char_enc)
+                line = line.decode(self._char_enc, errors="replace")
                 if first_line:
                     line = line.removeprefix("\ufeff")
                     first_line = False
