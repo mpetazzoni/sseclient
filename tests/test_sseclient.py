@@ -12,10 +12,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sseclient
 
 
-def parse(content):
+def parse(content, char_enc="utf-8"):
     return [
         {"id": ev.id, "event": ev.event, "data": ev.data}
-        for ev in sseclient.SSEClient(content).events()
+        for ev in sseclient.SSEClient(content, char_enc=char_enc).events()
     ]
 
 
@@ -83,9 +83,21 @@ class Parser(unittest.TestCase):
         self.assertEqual(
             parse([b"data: a\xffb\n\n", b"data: next\n\n"]),
             [
-                {"id": None, "event": "message", "data": "a�b"},
+                {"id": None, "event": "message", "data": "a\ufffdb"},
                 {"id": None, "event": "message", "data": "next"},
             ],
+        )
+
+    def test_replaces_invalid_byte_in_custom_encoding(self):
+        self.assertEqual(
+            parse([b"data: a\xffb\n\n"], char_enc="ascii"),
+            [{"id": None, "event": "message", "data": "a\ufffdb"}],
+        )
+
+    def test_replaces_truncated_character_at_end_of_stream(self):
+        self.assertEqual(
+            parse([b"data: a\xe2\x82"]),
+            [{"id": None, "event": "message", "data": "a\ufffd"}],
         )
 
     def test_parses_empty_lines_with_multibyte_characters(self):
