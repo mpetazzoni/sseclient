@@ -79,6 +79,15 @@ class Parser(unittest.TestCase):
             [{"id": "1", "event": "message", "data": "€豆腐"}],
         )
 
+    def test_replaces_invalid_utf8_and_keeps_reading(self):
+        self.assertEqual(
+            parse([b"data: a\xffb\n\n", b"data: next\n\n"]),
+            [
+                {"id": None, "event": "message", "data": "a�b"},
+                {"id": None, "event": "message", "data": "next"},
+            ],
+        )
+
     def test_parses_empty_lines_with_multibyte_characters(self):
         self.assertEqual(
             parse(["\n\n\n\nid: 1\ndata: 我現在都看實況不玩遊戲\n\n".encode()]),
