@@ -34,6 +34,11 @@ Usage
 The timeout is a connect/read timeout, not a limit on the whole stream. Adjust
 the read timeout to allow for your server's keep-alive interval.
 
+Event data is decoded as UTF-8, as the spec requires. A byte that is not valid
+UTF-8 becomes U+FFFD instead of ending the stream. Pass ``char_enc="latin-1"``
+(or another codec name) to ``SSEClient`` to decode a stream served in a
+different encoding.
+
 Other HTTP clients
 ------------------
 
