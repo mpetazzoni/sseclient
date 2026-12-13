@@ -23,3 +23,11 @@ class Event:
     event: str
     data: str
     retry: str | None
+
+    def __init__(
+        self,
+        id: str | None = None,
+        event: str = "message",
+        data: str = "",
+        retry: str | None = None,
+    ) -> None: ...
