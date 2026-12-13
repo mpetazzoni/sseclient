@@ -23,3 +23,7 @@ response_events = events(Response())
 
 def retry_of(event: Event) -> str | None:
     return event.retry
+
+
+def make_event() -> Event:
+    return Event(id="1", event="update", data="hello", retry="1000")
